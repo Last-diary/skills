@@ -1,0 +1,4 @@
+interface:
+  display_name: "Routatic Claude Code"
+  short_description: "Deploy Claude Code with Routatic Proxy on Windows or Ubuntu"
+  default_prompt: "Install and configure Claude Code with Routatic Proxy using key.txt."
