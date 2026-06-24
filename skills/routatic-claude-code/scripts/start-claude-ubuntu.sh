@@ -17,14 +17,23 @@ if [ -s "$NVM_DIR/nvm.sh" ]; then
 fi
 
 export ANTHROPIC_BASE_URL="${ANTHROPIC_BASE_URL:-http://127.0.0.1:$PORT}"
-export ANTHROPIC_AUTH_TOKEN="${ANTHROPIC_AUTH_TOKEN:-test}"
+export ANTHROPIC_AUTH_TOKEN="${ANTHROPIC_AUTH_TOKEN:-unused}"
 export NO_PROXY="${NO_PROXY:-127.0.0.1}"
 export DISABLE_TELEMETRY="${DISABLE_TELEMETRY:-true}"
 export DISABLE_COST_WARNINGS="${DISABLE_COST_WARNINGS:-true}"
 export PATH="$HOME/.local/bin:$PATH"
 
-if ! routatic-proxy status 2>/dev/null | grep -q "running"; then
-  routatic-proxy serve -b -p "$PORT"
+if ! (echo >"/dev/tcp/127.0.0.1/$PORT") >/dev/null 2>&1; then
+  if command -v systemctl >/dev/null 2>&1 && systemctl --user status >/dev/null 2>&1; then
+    systemctl --user start routatic-proxy.service || true
+    sleep 1
+  fi
+fi
+
+if ! (echo >"/dev/tcp/127.0.0.1/$PORT") >/dev/null 2>&1; then
+  routatic-proxy stop >/dev/null 2>&1 || true
+  pkill -f "routatic-proxy serve" >/dev/null 2>&1 || true
+  nohup routatic-proxy serve -p "$PORT" >"$HOME/.config/routatic-proxy/routatic-proxy.log" 2>&1 &
   sleep 2
 fi
 
